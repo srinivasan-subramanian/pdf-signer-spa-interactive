@@ -1,18 +1,38 @@
 import { PDFDocument } from 'pdf-lib'
 import { Placement } from '../../store/appStore'
 
-// Utility function to sanitize filenames
+/**
+ * Sanitizes a filename by removing potentially dangerous characters
+ * and limiting length for security
+ * @param filename - The filename to sanitize
+ * @returns Sanitized filename safe for download
+ */
 const sanitizeFilename = (filename: string): string => {
   // Remove potentially dangerous characters and limit length
-  return filename
-    .replace(/[<>:"/\\|?*\x00-\x1f]/g, '_') // Remove invalid filename characters
-    .replace(/\s+/g, '_') // Replace spaces with underscores
-    .replace(/_{2,}/g, '_') // Replace multiple underscores with single
-    .replace(/^_+|_+$/g, '') // Remove leading/trailing underscores
-    .substring(0, 100) // Limit length to 100 characters
-    || 'document' // Fallback if empty
+  return (
+    filename
+      .replace(/[<>:"/\\|?*\x00-\x1f]/g, '_') // Remove invalid filename characters
+      .replace(/\s+/g, '_') // Replace spaces with underscores
+      .replace(/_{2,}/g, '_') // Replace multiple underscores with single
+      .replace(/^_+|_+$/g, '') // Remove leading/trailing underscores
+      .substring(0, 100) || 'document'
+  ) // Limit length to 100 characters
 }
 
+/**
+ * Exports a PDF file with signature placements embedded
+ * Converts percentage-based coordinates to PDF coordinate system
+ * and triggers download of the signed document
+ *
+ * @param file - Original PDF file
+ * @param placements - Array of signature placements with position/size data
+ * @throws Error if PDF export fails due to corruption or incompatibility
+ *
+ * @example
+ * await exportSignedPdf(pdfFile, [
+ *   { pageIndex: 0, imageDataUrl: '...', rect: { x: 10, y: 10, w: 20, h: 5 } }
+ * ])
+ */
 export async function exportSignedPdf(file: File, placements: Placement[]) {
   try {
     const bytes = new Uint8Array(await file.arrayBuffer())

@@ -311,7 +311,7 @@ export const PdfViewer: React.FC = () => {
         })
         
         // Touch handling for signatures (long press, drag, select, pinch-to-resize)
-        let longPressTimer: number | null = null
+        let longPressTimer: ReturnType<typeof setTimeout> | null = null
         let isLongPress = false
         let touchMoveStarted = false
         let initialTouchX = 0
